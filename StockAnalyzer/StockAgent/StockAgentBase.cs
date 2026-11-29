@@ -1,4 +1,6 @@
-﻿using StockAnalyzer.StockClasses;
+﻿using StockAnalyzer.StockAgent.EntryStops;
+using StockAnalyzer.StockAgent.EntryTargets;
+using StockAnalyzer.StockClasses;
 using StockAnalyzer.StockData;
 using StockAnalyzer.StockLogging;
 using StockAnalyzer.StockMath;
@@ -133,7 +135,7 @@ namespace StockAnalyzer.StockAgent
 
                 if (action == TradeAction.Buy)
                 {
-                    if (this.EntryStopAgent != null)
+                    if (this.EntryStopAgent != null && !(this.EntryStopAgent is StockEntryStop_None))
                     {
                         this.EntryStopValue = this.EntryStopAgent.GetStop(index);
                     }
@@ -141,7 +143,7 @@ namespace StockAnalyzer.StockAgent
                     {
                         this.EntryStopValue = stopLoss;
                     }
-                    if (action == TradeAction.Buy && this.EntryTargetAgent != null)
+                    if (action == TradeAction.Buy && !(this.EntryTargetAgent is StockEntryTarget_None))
                     {
                         this.EntryTargetValue = this.EntryTargetAgent.GetTarget(index);
                     }

@@ -842,7 +842,7 @@ namespace StockAnalyzerApp
                 {
                     var duration = BarDuration.Daily;
                     var theme = REPORT_THEME;
-                    var nbBars = 80;
+                    var nbBars = 90;
                     var bitmapString = this.GetStockSnapshotAsHtml(instrument, theme, true, duration, nbBars);
                     var link = $"href=\"ultimate-chartist://open?instrument={instrument.Id}&duration={duration}&theme={theme}\"";
                     string data = $"\r\n    <h3><a {link}>{instrument.DisplayName} - {duration}</a></h3>\r\n    <a>\r\n        <img src=\"{bitmapString}\"/>\r\n    </a>";
@@ -851,7 +851,7 @@ namespace StockAnalyzerApp
 
                     duration = BarDuration.Weekly;
                     theme = REPORT_THEME;
-                    nbBars = 80;
+                    nbBars = 90;
                     bitmapString = this.GetStockSnapshotAsHtml(instrument, theme, true, duration, nbBars);
                     link = $"href=\"ultimate-chartist://open?instrument={instrument.Id}&duration={duration}&theme={theme}\"";
                     data = $"\r\n    <h3><a {link}>{instrument.DisplayName} - {duration}</a></h3>\r\n    <a>\r\n        <img src=\"{bitmapString}\"/>\r\n    </a>";
@@ -860,7 +860,7 @@ namespace StockAnalyzerApp
 
                     duration = BarDuration.Monthly;
                     theme = REPORT_THEME;
-                    nbBars = 80;
+                    nbBars = 90;
                     bitmapString = this.GetStockSnapshotAsHtml(instrument, theme, true, duration, nbBars);
                     link = $"href=\"ultimate-chartist://open?instrument={instrument.Id}&duration={duration}&theme={theme}\"";
                     data = $"\r\n    <h3><a {link}>{instrument.DisplayName} - {duration}</a></h3>\r\n    <a>\r\n        <img src=\"{bitmapString}\"/>\r\n    </a>";
@@ -900,7 +900,7 @@ namespace StockAnalyzerApp
             {
                 var duration = palmaresViewModel.BarDuration;
                 var theme = palmaresViewModel.Theme;
-                var nbBars = 75;
+                var nbBars = 90;
                 var bitmapString = this.GetStockSnapshotAsHtml(line.Instrument, theme, true, duration, nbBars);
                 var link = $"href=\"ultimate-chartist://open?instrument={line.Instrument.Id}&duration={duration}&theme={theme}\"";
                 string row = $"<tr><td style=\"font-size:11px;\"><a class=\"tooltip\" {link}>{line.Name}<span><img src=\"{bitmapString}\"/></span></a></td> <td style=\"font-size:11px;\">{line.Group}</td> <td>{line.Value}</td> <td>{ToNaNString(line.Indicator1)}</td> <td>{ToNaNString(line.Indicator2)}</td> <td>{ToNaNString(line.Indicator3)}</td> <td>{line.Stok}</td> <td>{line.Highest}</td> <td>{line.LastDate.ToShortDateString()}</td> </tr>";

@@ -18,25 +18,30 @@ namespace StockAnalyzer.StockAgent.Agents
         public int SignalPeriod { get; set; } = 6;
 
         public override string Description => "Buy with Trail based on BB Signal";
-        public override string DisplayIndicator => $"TRAILSTOP|TRAILBBSIGNAL({Period},{UpWidth},{DownWidth},EMA,{SignalPeriod})";
+        public override string DisplayIndicator => $"INDICATOR|BBEX({Period},{UpWidth},{DownWidth},EMA,{SignalPeriod})";
 
-        BoolSerie isBearishEvents;
+        FloatSerie lowerBand;
+        FloatSerie signal;
 
         protected override bool Init()
         {
             if (DataSerie.Count < Period)
                 return false;
 
-            isBearishEvents = DataSerie.GetTrailStop($"TRAILBBSIGNAL({Period},{UpWidth},{DownWidth},EMA,{SignalPeriod})").GetEvents("Bearish");
+            var bands = DataSerie.GetIndicator($"BBEX({Period},{UpWidth},{DownWidth},EMA,{SignalPeriod})");
+            lowerBand = bands.Series[1];
+            signal = bands.Series[3];
 
-            return isBearishEvents != null;
+            return true;
         }
 
         protected override TradeAction TryToOpenPosition(int index, out float stopLoss)
         {
             stopLoss = 0f;
-            if (isBearishEvents[index])
+            if (signal[index - 1] < lowerBand[index - 1] && signal[index] >= lowerBand[index])
             {
+                // Calculate stop loss based on the lowest low of the last x periods
+                stopLoss = this.lowSerie.GetMin(index - 6, index);
                 return TradeAction.Buy;
             }
             return TradeAction.Nothing;
@@ -44,7 +49,7 @@ namespace StockAnalyzer.StockAgent.Agents
 
         protected override TradeAction TryToClosePosition(int index)
         {
-            if (!isBearishEvents[index])
+            if (signal[index] <= lowerBand[index])
             {
                 return TradeAction.Sell;
             }
