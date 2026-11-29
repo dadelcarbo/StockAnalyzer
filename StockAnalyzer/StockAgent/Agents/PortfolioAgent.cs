@@ -67,8 +67,9 @@ namespace StockAnalyzer.StockAgent.Agents
         float StopATR { get; set; }
         float HardStop { get; set; }
 
-        protected override TradeAction TryToOpenPosition(int index)
+        protected override TradeAction TryToOpenPosition(int index, out float stopLoss)
         {
+            stopLoss = 0f;
             if ((filterEvents == null || filterEvents[index]) && entryEvents[index])
             {
                 if (StopATR != 0)

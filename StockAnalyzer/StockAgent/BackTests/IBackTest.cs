@@ -58,7 +58,7 @@ namespace StockAnalyzer.StockAgent.BackTests
             {
                 if (volumeEuroSerie[index] < 0.5f)
                     return TradeAction.Nothing;
-                var action = this.TryToOpenPosition(index);
+                var action = this.TryToOpenPosition(index, out float stopLoss);
                 if (action == TradeAction.Buy)
                 {
                     this.EntryStopValue = this.GetStop(index);

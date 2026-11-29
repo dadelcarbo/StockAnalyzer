@@ -30,8 +30,9 @@ namespace StockAnalyzer.StockAgent.Agents
             return true;
         }
 
-        protected override TradeAction TryToOpenPosition(int index)
+        protected override TradeAction TryToOpenPosition(int index, out float stopLoss)
         {
+            stopLoss = 0f;
             if (stockfBodySerie[index - 1] < BullTrigger && stockfBodySerie[index] >= BullTrigger) // 1st bar above bull trigger
             {
                 return TradeAction.Buy;

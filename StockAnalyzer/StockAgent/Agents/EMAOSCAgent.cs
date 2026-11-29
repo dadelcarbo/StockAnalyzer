@@ -33,8 +33,9 @@ namespace StockAnalyzer.StockAgent.Agents
             return oscSerie != null;
         }
 
-        protected override TradeAction TryToOpenPosition(int index)
+        protected override TradeAction TryToOpenPosition(int index, out float stopLoss)
         {
+            stopLoss = 0f;
             if (oscSerie[index] > 0)
             {
                 stop = float.NaN;

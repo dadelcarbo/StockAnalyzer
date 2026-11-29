@@ -129,14 +129,22 @@ namespace StockAnalyzer.StockAgent
             {
                 if (closeSerie[index] > 0.5 && volumeEuroSerie[index] < 0.5f)
                     return TradeAction.Nothing;
-                var action = this.TryToOpenPosition(index);
-                if (action == TradeAction.Buy && this.EntryStopAgent != null)
+                var action = this.TryToOpenPosition(index, out float stopLoss);
+
+                if (action == TradeAction.Buy)
                 {
-                    this.EntryStopValue = this.EntryStopAgent.GetStop(index);
-                }
-                if (action == TradeAction.Buy && this.EntryTargetAgent != null)
-                {
-                    this.EntryTargetValue = this.EntryTargetAgent.GetTarget(index);
+                    if (this.EntryStopAgent != null)
+                    {
+                        this.EntryStopValue = this.EntryStopAgent.GetStop(index);
+                    }
+                    else
+                    {
+                        this.EntryStopValue = stopLoss;
+                    }
+                    if (action == TradeAction.Buy && this.EntryTargetAgent != null)
+                    {
+                        this.EntryTargetValue = this.EntryTargetAgent.GetTarget(index);
+                    }
                 }
                 return action;
             }
@@ -162,7 +170,7 @@ namespace StockAnalyzer.StockAgent
 
         public bool CanOpen(int index)
         {
-            return TryToOpenPosition(index) == TradeAction.Buy;
+            return TryToOpenPosition(index, out float stopLoss) == TradeAction.Buy;
         }
         public bool CanClose(int index)
         {
@@ -189,7 +197,7 @@ namespace StockAnalyzer.StockAgent
 
         protected abstract TradeAction TryToClosePosition(int index);
 
-        protected abstract TradeAction TryToOpenPosition(int index);
+        protected abstract TradeAction TryToOpenPosition(int index, out float stopLoss);
         public void EvaluateOpenedPositions()
         {
             foreach (var trade in this.TradeSummary.Trades.Where(t => !t.IsClosed))

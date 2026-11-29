@@ -221,7 +221,7 @@ namespace StockAnalyzer.StockClasses.StockViewableItems.StockTrailStops
             }
         }
 
-        protected int ReentryPeriod { get; set; } = 6;
+        protected int ReentryPeriod { get; set; } = 12;
 
         private void CalculateLongReentry(DataSerie stockSerie, FloatSerie longStop, FloatSerie shortStop)
         {

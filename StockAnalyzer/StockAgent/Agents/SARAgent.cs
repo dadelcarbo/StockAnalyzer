@@ -22,8 +22,9 @@ namespace StockAnalyzer.StockAgent.Agents
             return stopSerie != null && supportDetected != null;
         }
 
-        protected override TradeAction TryToOpenPosition(int index)
+        protected override TradeAction TryToOpenPosition(int index, out float stopLoss)
         {
+            stopLoss = 0f;
             if (supportDetected[index])
             {
                 return TradeAction.Buy;

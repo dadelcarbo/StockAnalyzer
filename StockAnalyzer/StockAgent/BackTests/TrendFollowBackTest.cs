@@ -42,8 +42,10 @@ namespace StockAnalyzer.StockAgent.BackTests
             return stopSerie[index];
         }
 
-        protected override TradeAction TryToOpenPosition(int index)
+        protected override TradeAction TryToOpenPosition(int index, out float stopLoss)
         {
+            stopLoss = 0f;
+
             if (bullEvents[index] & filter[index] < 0.3f)
             {
                 return TradeAction.Buy;

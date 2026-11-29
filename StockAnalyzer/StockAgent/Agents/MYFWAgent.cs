@@ -47,8 +47,9 @@ namespace StockAnalyzer.StockAgent.Agents
 
         bool waitSell = false;
         float stop;
-        protected override TradeAction TryToOpenPosition(int index)
+        protected override TradeAction TryToOpenPosition(int index, out float stopLoss)
         {
+            stopLoss = 0f;
             bool c1 = highest[index] > 20f;
             bool c2 = ror[index] > 0.3f;
             bool c3 = variation[index] > 0.03f && variation[index] < 0.2f;

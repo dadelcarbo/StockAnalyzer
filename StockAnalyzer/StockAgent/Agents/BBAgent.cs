@@ -34,8 +34,9 @@ namespace StockAnalyzer.StockAgent.Agents
             return upBand != null && lowBand != null;
         }
 
-        protected override TradeAction TryToOpenPosition(int index)
+        protected override TradeAction TryToOpenPosition(int index, out float stopLoss)
         {
+            stopLoss = 0f;
             if (closeSerie[index] > upBand[index])
             {
                 return TradeAction.Buy;

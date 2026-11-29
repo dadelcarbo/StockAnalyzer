@@ -572,7 +572,7 @@ namespace StockAnalyzerApp
             this.instrumentsMenuItem.Name = "instrumentsMenuItem";
             this.instrumentsMenuItem.Size = new System.Drawing.Size(240, 22);
             this.instrumentsMenuItem.Text = "Instruments";
-            this.instrumentsMenuItem.ShortcutKeys = System.Windows.Forms.Keys.I | System.Windows.Forms.Keys.Control;
+            this.instrumentsMenuItem.ShortcutKeys = System.Windows.Forms.Keys.I | System.Windows.Forms.Keys.Alt;
             this.instrumentsMenuItem.Click += new System.EventHandler(this.instrumentsMenuItem_Click);
             // 
             // toolStripSeparator10

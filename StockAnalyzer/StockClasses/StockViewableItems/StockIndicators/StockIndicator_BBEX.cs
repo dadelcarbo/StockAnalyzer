@@ -23,7 +23,7 @@ namespace StockAnalyzer.StockClasses.StockViewableItems.StockIndicators
                 new ParamRangeInt(1, 500)
                 };
 
-        public override string[] SerieNames => new string[] { "BBEXUp", "BBEXDown", this.parameters[3] + "(" + (int)this.parameters[0] + ")", "Signal" };
+        public override string[] SerieNames => new string[] { "UpperBand", "LowerBand", this.parameters[3] + "(" + (int)this.parameters[0] + ")", "Signal" };
 
         public override Pen[] SeriePens => seriePens ??= new Pen[] {
             ColorManager.GetPen("Indicator.Band.Up"),

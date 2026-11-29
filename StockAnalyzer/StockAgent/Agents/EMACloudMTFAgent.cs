@@ -37,8 +37,9 @@ namespace StockAnalyzer.StockAgent.Agents
             return bullEvents != null && bearEvents != null && filterEvents != null;
         }
 
-        protected override TradeAction TryToOpenPosition(int index)
+        protected override TradeAction TryToOpenPosition(int index, out float stopLoss)
         {
+            stopLoss = 0f;
             if (filterEvents[index] && bullEvents[index])
             {
                 return TradeAction.Buy;

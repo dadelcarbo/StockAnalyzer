@@ -38,8 +38,9 @@ namespace StockAnalyzer.StockAgent.Agents
             return isBullishEvents != null;
         }
 
-        protected override TradeAction TryToOpenPosition(int index)
+        protected override TradeAction TryToOpenPosition(int index, out float stopLoss)
         {
+            stopLoss = 0f;
             if (isBullishEvents[index])
             {
                 return TradeAction.Buy;

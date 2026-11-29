@@ -33,8 +33,9 @@ namespace StockAnalyzer.StockAgent.Agents
             return true;
         }
 
-        protected override TradeAction TryToOpenPosition(int index)
+        protected override TradeAction TryToOpenPosition(int index, out float stopLoss)
         {
+            stopLoss = 0f;
             if (rsiSerie[index - 1] < this.BuyLevel && rsiSerie[index] >= this.BuyLevel)
             {
                 return TradeAction.Buy;

@@ -56,8 +56,9 @@ namespace StockAnalyzer.StockAgent.Agents
 
         bool waitSell = false;
         float stop;
-        protected override TradeAction TryToOpenPosition(int index)
+        protected override TradeAction TryToOpenPosition(int index, out float stopLoss)
         {
+            stopLoss = 0f;
             if (histogramSerie[index] > 0 && natr[index] < 8 && highest[index] > 20 && volumeSerie[index] > (volumeEMA[index] * 1.3f) && variation[index] > 0.05f && variation[index] < 0.20f)
             {
                 waitSell = false;
