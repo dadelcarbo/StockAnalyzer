@@ -6,7 +6,7 @@
              xmlns:local="clr-namespace:StockAnalyzerApp.CustomControl.SimulationDlgs" 
              xmlns:telerik="http://schemas.telerik.com/2008/xaml/presentation" 
              xmlns:stockClasses="clr-namespace:StockAnalyzer.StockClasses;assembly=StockAnalyzer"
-             mc:Ignorable="d" Language="en-UK"
+             mc:Ignorable="d"
              d:DesignHeight="450" d:DesignWidth="900" d:Background="AntiqueWhite"
              d:DataContext="{d:DesignInstance Type=local:AgentSimulationViewModel, IsDesignTimeCreatable=False}"
              Height="450" Width="1000">

@@ -147,6 +147,10 @@ namespace StockAnalyzer.StockAgent
                     {
                         this.EntryTargetValue = this.EntryTargetAgent.GetTarget(index);
                     }
+                    else
+                    {
+                        this.EntryTargetValue = float.MaxValue;
+                    }
                 }
                 return action;
             }
