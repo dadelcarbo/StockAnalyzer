@@ -125,6 +125,10 @@ namespace StockAnalyzer.StockData.DataProviders.Breadth
                             return serie.Values[index].VARIATION > 0;
                         });
                     }
+                case "EQW":
+                    {
+                        return GenerateEQWSerie(instrument, fields[1], startDate);
+                    }
                 case "MC":
                     {
                         var adInstrument = StockDictionary.GetInstrumentByName("AD." + fields[1]);
@@ -306,7 +310,7 @@ namespace StockAnalyzer.StockData.DataProviders.Breadth
         }
 
         /// <summary>
-        /// Generate breadth serie as an average value for an insdicator (e.g. average on RSI value)
+        /// Generate breadth serie as an average value for an indicator (e.g. average on RSI value)
         /// </summary>
         /// <param name="instrument"></param>
         /// <param name="groupName"></param>
@@ -365,5 +369,67 @@ namespace StockAnalyzer.StockData.DataProviders.Breadth
             }
             return bars.ToArray();
         }
+
+
+        /// <summary>
+        /// Generate breadth serie as an average value for an indicator (e.g. average on RSI value)
+        /// </summary>
+        /// <param name="instrument"></param>
+        /// <param name="groupName"></param>
+        /// <param name="startDate"></param>
+        /// <returns></returns>
+        public StockDailyValue[] GenerateEQWSerie(StockInstrument instrument, string groupName, DateTime startDate)
+        {
+            var indexName = groupName == "USA" ? "S&P 500" : "CAC40";
+            var indiceInstrument = StockDictionary.GetInstrumentByName(indexName);
+            if (indiceInstrument == null)
+            {
+                return null;
+            }
+
+            DataSerie indiceSerie = indiceInstrument.GetDefaultDataSerie();
+            if (indiceSerie == null || indiceSerie.Values.Length == 0)
+                return null;
+
+            if (indiceSerie.LastCompleteValue.DATE == startDate)
+                return null;
+
+            var indexComponents = StockDictionary.Instruments.Values
+                .Where(s => s.BelongsToGroup(groupName))
+                .Select(s => s.GetDataSerie(indiceSerie.BarDuration))
+                .Where(d => d != null & d.Count > 0).ToArray();
+
+            if (indexComponents.Length == 0)
+                return null;
+
+            DateTime lastIndiceDate = indiceSerie.LastValue.DATE;
+            DateTime lastBreadthDate = DateTime.MinValue;
+
+            var bars = new List<StockDailyValue>();
+
+            float val = 1000f;
+            int count;
+            foreach (var bar in indiceSerie.Values.Where(v => v.DATE > lastBreadthDate))
+            {
+                float avgVariation = 0; count = 0;
+                this.NotifyProgress($"Generating {instrument.DisplayName} {bar.DATE.ToShortDateString()}");
+
+                foreach (var serie in indexComponents)
+                {
+                    var dailyValue = serie[bar.DATE];
+                    if (dailyValue == null)
+                        continue;
+                    avgVariation += dailyValue.VARIATION;
+                    count++;
+                }
+                if (count != 0)
+                {
+                    val *= (1f + avgVariation / (float)count);
+                    bars.Add(new StockDailyValue(val, val, val, val, count, bar.DATE));
+                }
+            }
+            return bars.ToArray();
+        }
+
     }
 }
