@@ -1,5 +1,6 @@
 ﻿using StockAnalyzer.StockClasses;
 using StockAnalyzer.StockData;
+using System.Linq;
 
 namespace StockAnalyzer.StockScripting
 {
@@ -28,6 +29,11 @@ namespace StockAnalyzer.StockScripting
             return MatchFilter(dataSerie);
         }
 
-        protected abstract bool MatchFilter(DataSerie dataSerie, StockDailyValue lastBar);
+        protected virtual bool MatchFilter(DataSerie dataSerie, StockDailyValue lastBar)
+        {
+            var maxAdr = dataSerie.Values.Reverse().Take(10).Average(v => v.ADR);
+            var lastAdr = dataSerie.Values.LastOrDefault().ADR;
+            return maxAdr / lastAdr > 2;
+        }
     }
 }

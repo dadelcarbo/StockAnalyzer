@@ -17,6 +17,7 @@ namespace StockAnalyzer.StockScripting
 using StockAnalyzer.StockClasses;
 using StockAnalyzer.StockClasses.StockViewableItems;
 using StockAnalyzer.StockData;
+using System.Linq;
 
 namespace StockAnalyzer.StockScripting
 {
