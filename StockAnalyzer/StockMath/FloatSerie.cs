@@ -1103,6 +1103,25 @@ namespace StockAnalyzer.StockMath
 
             return new FloatSerie(minSerie);
         }
+        public FloatSerie AvgSerie(int lookback)
+        {
+            lookback = Math.Min(lookback, this.Count);
+            float[] avgSerie = new float[this.Count];
+            avgSerie[0] = this[0];
+            float sum = this[0];
+            for (int i = 1; i < lookback; i++)
+            {
+                sum += this[i];
+                avgSerie[i] = sum / (i + 1);
+            }
+            for (int i = lookback; i < this.Count; i++)
+            {
+                sum += this[i] - this[i - lookback];
+                avgSerie[i] = sum / lookback;
+            }
+
+            return new FloatSerie(avgSerie);
+        }
 
         public static FloatSerie MaxSerie(FloatSerie serie1, FloatSerie serie2)
         {

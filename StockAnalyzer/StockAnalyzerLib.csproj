@@ -298,6 +298,8 @@
     <Compile Include="StockClasses\StockViewableItems\StockAutoDrawings\StockAutoDrawing_MCCLELLAN.cs" />
     <Compile Include="StockClasses\StockViewableItems\StockIndicators\StockIndicator_DEMA.cs" />
     <Compile Include="StockClasses\StockViewableItems\StockIndicators\StockIndicator_EMABAND.cs" />
+    <Compile Include="StockClasses\StockViewableItems\StockIndicators\StockIndicator_AVG.cs" />
+    <Compile Include="StockClasses\StockViewableItems\StockIndicators\StockIndicator_MIN.cs" />
     <Compile Include="StockClasses\StockViewableItems\StockIndicators\StockIndicator_STDEVE.cs" />
     <Compile Include="StockClasses\StockViewableItems\StockIndicators\StockIndicator_TOPEMA2.cs" />
     <Compile Include="StockClasses\StockViewableItems\StockTrailStops\StockTrailStop_TRAILBBSIGNAL.cs" />

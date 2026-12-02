@@ -71,7 +71,7 @@ namespace StockAnalyzer.StockClasses.StockViewableItems.StockIndicators
                 int paramStartIndex = fullName.IndexOf('(') + 1;
                 string name = fullName;
                 int paramLength = 0;
-                if (paramStartIndex != 0) // Else we are creating an empty indicator for the dianlog window
+                if (paramStartIndex != 0) // Else we are creating an empty indicator for the dialog window
                 {
                     paramLength = fullName.LastIndexOf(')') - paramStartIndex;
                     name = fullName.Substring(0, paramStartIndex - 1);
@@ -86,7 +86,7 @@ namespace StockAnalyzer.StockClasses.StockViewableItems.StockIndicators
                         if (paramLength > 0)
                         {
                             string parameters = fullName.Substring(paramStartIndex, paramLength);
-                            indicator.Initialise(parameters.Split(','));
+                            indicator.Initialise(SplitParameters(parameters));
                         }
                     }
                 }
@@ -102,6 +102,38 @@ namespace StockAnalyzer.StockClasses.StockViewableItems.StockIndicators
                 StockLog.Write(e);
             }
             return indicator;
+        }
+        static string[] SplitParameters(string parameters)
+        {
+            var result = new List<string>();
+            int depth = 0;
+            int start = 0;
+
+            for (int i = 0; i < parameters.Length; i++)
+            {
+                switch (parameters[i])
+                {
+                    case '(':
+                        depth++;
+                        break;
+
+                    case ')':
+                        if (--depth < 0)
+                            throw new FormatException("Unexpected closing parenthesis.");
+                        break;
+
+                    case ',' when depth == 0:
+                        result.Add(parameters.Substring(start, i - start).Trim());
+                        start = i + 1;
+                        break;
+                }
+            }
+
+            if (depth != 0)
+                throw new FormatException("Missing closing parenthesis.");
+
+            result.Add(parameters.Substring(start).Trim());
+            return result.ToArray();
         }
     }
 }
