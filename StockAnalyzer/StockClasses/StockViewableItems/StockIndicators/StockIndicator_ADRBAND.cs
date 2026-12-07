@@ -2,96 +2,34 @@
 using StockAnalyzer.StockMath;
 using StockAnalyzerSettings;
 using System;
-using System.Collections.Generic;
-using System.Drawing;
 
 namespace StockAnalyzer.StockClasses.StockViewableItems.StockIndicators
 {
-    public class StockIndicator_ADRBAND : StockIndicatorBase
+    public class StockIndicator_ADRBAND : StockIndicatorBandBase
     {
-        public override IndicatorDisplayTarget DisplayTarget => IndicatorDisplayTarget.PriceIndicator;
         public override string Definition => "Band made of a moving average and border based on adding ADR";
-        public override string[] ParameterNames => new string[] { "Period", "ADRPeriod", "NbUpDev", "NbDownDev", "MAType" };
-        public override Object[] ParameterDefaultValues => new Object[] { 20, 10, 3.0f, -3.0f, "EMA" };
-        static readonly List<string> emaTypes = StockIndicatorMovingAvgBase.MaTypes;
+        public override string[] ParameterNames => new string[] { "Period", "ADRPeriod", "NbUpDev", "NbDownDev", "MAType", "SignalPeriod" };
+        public override Object[] ParameterDefaultValues => new Object[] { 35, 15, 2.0f, -2.0f, "EMA", 3 };
+
         public override ParamRange[] ParameterRanges => new ParamRange[]
                 {
                 new ParamRangeInt(1, 500),
                 new ParamRangeInt(1, 500),
                 new ParamRangeFloat(-5.0f, 20.0f),
                 new ParamRangeFloat(-20.0f, 5.0f),
-                new ParamRangeMA()
+                new ParamRangeMA(),
+                new ParamRangeInt(1, 500)
                 };
-        public override string[] SerieNames => new string[] { "ADRBANDUp", "ADRBANDDown", this.parameters[4] + "(" + (int)this.parameters[0] + ")" };
 
-        public override Pen[] SeriePens => seriePens ??= new Pen[] {
-            ColorManager.GetPen("Indicator.Band.Up"),
-            ColorManager.GetPen("Indicator.Band.Down"),
-            ColorManager.GetPen("Indicator.Band.Mid")
-        };
-        
-        public override void ApplyTo(DataSerie stockSerie)
+        protected override void CalculateBandSeries(DataSerie stockSerie, out FloatSerie upperBand, out FloatSerie lowerBand, out FloatSerie middleBand, out FloatSerie signalSerie)
         {
-            // Calculate ADR Bands
             var period = (int)this.parameters[0];
             var adrPeriod = (int)this.parameters[1];
-            var emaIndicator = stockSerie.GetIndicator(this.parameters[4] + "(" + period + ")").Series[0];
-
-            var upDev = (float)parameters[2];
-            var downDev = (float)parameters[3];
-
+            middleBand = stockSerie.GetIndicator(this.parameters[4] + "(" + period + ")").Series[0];
             var adr = stockSerie.GetIndicator("ADR(" + adrPeriod + ")").Series[0];
-            var upperBB = emaIndicator + upDev * adr;
-            var lowerBB = emaIndicator + downDev * adr;
-
-            this.series[0] = upperBB;
-            this.Series[0].Name = this.SerieNames[0];
-
-            this.series[1] = lowerBB;
-            this.Series[1].Name = this.SerieNames[1];
-
-            this.series[2] = emaIndicator;
-            this.Series[2].Name = this.SerieNames[2];
-
-            // Detecting events
-            this.CreateEventSeries(stockSerie.Count);
-
-            FloatSerie closeSerie = stockSerie.GetSerie(StockDataType.CLOSE);
-            FloatSerie lowSerie = stockSerie.GetSerie(StockDataType.LOW);
-            FloatSerie highSerie = stockSerie.GetSerie(StockDataType.HIGH);
-
-            bool waitingForBearSignal = false;
-            bool waitingForBullSignal = false;
-
-            for (int i = 1; i < upperBB.Count; i++)
-            {
-                if (waitingForBearSignal && highSerie[i - 1] >= highSerie[i] && closeSerie[i - 1] >= closeSerie[i])
-                {
-                    // BearishSignal
-                    this.eventSeries[3][i] = true;
-                    waitingForBearSignal = false;
-                }
-                if (highSerie[i] >= upperBB[i])
-                {
-                    waitingForBearSignal = true;
-                    this.eventSeries[0][i] = true;
-                }
-                if (waitingForBullSignal && lowSerie[i - 1] <= lowSerie[i] && closeSerie[i - 1] <= closeSerie[i])
-                {
-                    // BullishSignal
-                    this.eventSeries[2][i] = true;
-                    waitingForBullSignal = false;
-                }
-                if (lowSerie[i] <= lowerBB[i])
-                {
-                    waitingForBullSignal = true;
-                    this.eventSeries[1][i] = lowSerie[i] <= lowerBB[i];
-                }
-            }
+            upperBand = middleBand + (float)this.parameters[2] * adr;
+            lowerBand = middleBand + (float)this.parameters[3] * adr;
+            signalSerie = stockSerie.GetIndicator($"EMA({(int)this.parameters[5]})").Series[0];
         }
-        static readonly string[] eventNames = new string[] { "UpBandOvershot", "DownBandOvershot", "BullishSignal", "BearishSignal" };
-        public override string[] EventNames => eventNames;
-        static readonly bool[] isEvent = new bool[] { false, false, true, true };
-        public override bool[] IsEvent => isEvent;
     }
 }

@@ -296,6 +296,7 @@
     <Compile Include="StockAgent\StockAgentParam.cs" />
     <Compile Include="StockAgent\StockPortfolioAgentEngine.cs" />
     <Compile Include="StockClasses\StockViewableItems\StockAutoDrawings\StockAutoDrawing_MCCLELLAN.cs" />
+    <Compile Include="StockClasses\StockViewableItems\StockIndicators\StockIndicatorBandBase.cs" />
     <Compile Include="StockClasses\StockViewableItems\StockIndicators\StockIndicator_DEMA.cs" />
     <Compile Include="StockClasses\StockViewableItems\StockIndicators\StockIndicator_EMABAND.cs" />
     <Compile Include="StockClasses\StockViewableItems\StockIndicators\StockIndicator_AVG.cs" />
