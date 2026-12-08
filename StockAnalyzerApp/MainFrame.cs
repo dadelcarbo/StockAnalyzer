@@ -4174,6 +4174,10 @@ namespace StockAnalyzerApp
             if (saveThemeForm.ShowDialog() == DialogResult.OK)
             {
                 SaveCurveTheme(Path.Combine(Folders.Theme, saveThemeForm.Theme + ".thm"));
+
+                this.themeDictionary.Add(saveThemeForm.Theme, this.themeDictionary[WORK_THEME]);
+                this.themeDictionary[WORK_THEME] = this.themeDictionary[EMPTY_THEME];
+
                 if (!this.themeComboBox.Items.Contains(saveThemeForm.Theme))
                 {
                     this.themeComboBox.Items.Add(saveThemeForm.Theme);
