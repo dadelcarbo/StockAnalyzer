@@ -1,4 +1,5 @@
 ﻿using StockAnalyzer.StockClasses;
+using StockAnalyzer.StockData;
 using StockAnalyzer.StockLogging;
 using StockAnalyzerSettings;
 using System;
@@ -72,6 +73,7 @@ namespace StockAnalyzer.StockData.DataProviders
 
         public void AddSplit(StockInstrument instrument, DateTime date, float before, float after)
         {
+            instrument.ClearCache();
             var split = new StockSplit() { Instrument = instrument.Id, Date = date, Before = before, After = after };
             StockSplit.Splits.Add(split);
             StockSplit.Save();
@@ -97,6 +99,14 @@ namespace StockAnalyzer.StockData.DataProviders
                     var bars = StockBar.Deserialize(fileName);
                     if (bars != null && bars.Length > 0)
                     {
+                        if (barDuration == BarDuration.Daily)
+                        {
+                            var splits = StockSplit.Splits.Where(s => s.Instrument == instrument.Id).OrderBy(s => s.Date);
+                            foreach (var split in splits)
+                            {
+                                bars.ApplySplit(split);
+                            }
+                        }
                         return new DataSerie(instrument, barDuration, bars);
                     }
                 }

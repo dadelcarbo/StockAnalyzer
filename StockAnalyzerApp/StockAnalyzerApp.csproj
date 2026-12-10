@@ -601,6 +601,7 @@
     <Compile Include="CustomControl\ListViewEx.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="CustomControl\SplitDlg\SplitViewModel.cs" />
     <Compile Include="CustomControl\SplitDlg\StockSplitControl.xaml.cs">
       <DependentUpon>StockSplitControl.xaml</DependentUpon>
     </Compile>

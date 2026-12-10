@@ -36,7 +36,7 @@ namespace StockAnalyzer.StockData.DataProviders.Yahoo
         {
             if (stockInstrument.Provider == DataProvider.Yahoo)
             {
-                Process.Start($"https://finance.yahoo.com/quote/{stockInstrument.Symbol}");
+                Process.Start($"https://finance.yahoo.com/quote/{stockInstrument.Symbol}/history/?filter=split&frequency=1mo&period1=1025530200&period2=1796905538");
             }
             else
             {
@@ -44,7 +44,7 @@ namespace StockAnalyzer.StockData.DataProviders.Yahoo
                 var searchResult = (dataClient as YahooDataClient)?.SearchFromYahoo(searchText);
                 if (searchResult?.quotes != null && searchResult.quotes.Count > 0)
                 {
-                    string url = $"https://finance.yahoo.com/quote/{searchResult.quotes[0].symbol}/";
+                    string url = $"https://finance.yahoo.com/quote/{searchResult.quotes[0].symbol}/history/?filter=split&frequency=1mo&period1=1025530200&period2=1796905538";
                     Process.Start(url);
                 }
                 else

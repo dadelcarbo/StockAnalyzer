@@ -3,6 +3,7 @@ using StockAnalyzer.StockData;
 using StockAnalyzer.StockData.DataProviders;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -26,6 +27,8 @@ namespace StockAnalyzerApp.CustomControl.SplitDlg
         public float Before { get; set; } = 1f;
         public float After { get; set; } = 1f;
 
+        public ObservableCollection<SplitViewModel> SplitList { get; } = new ObservableCollection<SplitViewModel>(StockSplit.Splits.Select(s => new SplitViewModel(s)));
+
         private void ApplySplitButton_Click(object sender, RoutedEventArgs e)
         {
             var dataProvider = DataProviderBase.GetDataProvider(MainFrameViewModel.Instance.Instrument.Provider);
@@ -36,6 +39,11 @@ namespace StockAnalyzerApp.CustomControl.SplitDlg
             StockAnalyzerForm.MainFrame.ApplyTheme();
 
             this.parentDlg.Close();
+        }
+        private void SaveSplitButton_Click(object sender, RoutedEventArgs e)
+        {
+            StockSplit.Splits = SplitList.Select(s => s.Split).ToList();
+            StockSplit.Save();
         }
 
         public bool AllProviderInstruments { get; set; }

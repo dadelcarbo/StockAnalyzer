@@ -26,7 +26,7 @@ namespace StockAnalyzer.StockClasses
             {
                 if (splits == null)
                 {
-                    // Parse alert lists
+                    // Parse split lists
                     if (File.Exists(fileName))
                     {
                         try
@@ -39,13 +39,14 @@ namespace StockAnalyzer.StockClasses
                         }
                         catch (Exception e)
                         {
-                            MessageBox.Show(e.Message + Environment.NewLine + fileName, "Alert File Error");
+                            MessageBox.Show(e.Message + Environment.NewLine + fileName, "Split File Error");
                         }
                     }
                 }
                 splits ??= new List<StockSplit>();
                 return splits;
             }
+            set { splits = value; }
         }
 
         static public void Save()

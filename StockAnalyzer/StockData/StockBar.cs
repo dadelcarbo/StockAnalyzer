@@ -17,7 +17,6 @@ namespace StockAnalyzer.StockData
         public long volume;
         public long dateTicks;   // Date stored as ticks (keeps struct blittable)
 
-
         // ------------------------------------------------------------
         // FASTEST .NET FRAMEWORK SERIALIZE: raw binary dump via pinned buffer
         // ------------------------------------------------------------
@@ -102,6 +101,24 @@ namespace StockAnalyzer.StockData
             }
 
             return bars;
+        }
+    }
+
+    public static class StockBarExtensions
+    {
+        public static void ApplySplit(this StockBar[] bars, StockSplit split)
+        {
+            var ratio = split.Before / split.After;
+            for (int i = 0; i < bars.Length; i++)
+            {
+                if (bars[i].dateTicks < split.Date.Ticks)
+                {
+                    bars[i].open *= ratio;
+                    bars[i].high *= ratio;
+                    bars[i].low *= ratio;
+                    bars[i].close *= ratio;
+                }
+            }
         }
     }
 }
