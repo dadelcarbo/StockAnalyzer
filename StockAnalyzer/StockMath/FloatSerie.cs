@@ -1852,12 +1852,21 @@ namespace StockAnalyzer.StockMath
                 RightLow = new PointF(pivot.LowIndex, pivot.LowValue),
             };
         }
-        public CupHandle2D DetectCupHandle2(int index, int period, bool higherRightLow)
+
+        /// <summary>
+        /// Detect Near Cup and Handle, if the close + dist is higher than the pivot value, it will be considered a valid pivot
+        /// </summary>
+        /// <param name="index"></param>
+        /// <param name="period"></param>
+        /// <param name="higherRightLow"></param>
+        /// <param name="dist"></param>
+        /// <returns></returns>
+        public CupHandle2D DetectNearCupHandle(int index, int period, bool higherRightLow, float dist)
         {
             if (period < 2 || index < period * 2 || index > LastIndex)
                 return null;
 
-            var todayClose = this[index];
+            var todayClose = this[index] + dist;
             var yesterClose = this[index - 1];
             if (todayClose < yesterClose)
                 return null;
@@ -1905,6 +1914,20 @@ namespace StockAnalyzer.StockMath
             // recalculate startIndex based on pivot value.
             startIndex = pivot.Index - period + 1;
             while (--startIndex > 0 && this[startIndex] < pivot.Value) ;
+
+            if (lowIndex > pivot.Index)
+            {
+                low = pivot.Value;
+                for (int i = pivot.Index - 1; i > startIndex; i--)
+                {
+                    var close = this[i];
+                    if (close < low)
+                    {
+                        low = close;
+                        lowIndex = i;
+                    }
+                }
+            }
 
             return new CupHandle2D()
             {
