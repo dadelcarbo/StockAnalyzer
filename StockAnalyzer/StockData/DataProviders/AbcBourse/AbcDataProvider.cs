@@ -740,5 +740,15 @@ namespace StockAnalyzer.StockData.DataProviders.AbcBourse
             Process.Start(url);
         }
 
+        public void CleanAfter(DateTime trimDate)
+        {
+            foreach (var groupHistory in groupDownloadHistory)
+            {
+                groupHistory.LastDownload = trimDate.AddDays(-1);
+                groupHistory.NextDownload = trimDate.AddDays(-1);
+            }
+
+            AbcGroupDownloadHistory.Save(groupHistoryFileName, groupDownloadHistory);
+        }
     }
 }

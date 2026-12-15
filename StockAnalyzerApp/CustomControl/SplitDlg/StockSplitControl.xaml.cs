@@ -1,6 +1,7 @@
 ﻿using StockAnalyzer.StockClasses;
 using StockAnalyzer.StockData;
 using StockAnalyzer.StockData.DataProviders;
+using StockAnalyzer.StockData.DataProviders.AbcBourse;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -50,32 +51,65 @@ namespace StockAnalyzerApp.CustomControl.SplitDlg
 
         private void ApplyTrimButton_Click(object sender, RoutedEventArgs e)
         {
-            IEnumerable<StockInstrument> instruments;
-            if (AllProviderInstruments)
+            this.Cursor = System.Windows.Input.Cursors.Wait;
+            try
             {
-                instruments = StockDictionary.Instruments.Values.Where(s => s.Provider == MainFrameViewModel.Instance.Instrument.Provider);
+                IEnumerable<StockInstrument> instruments;
+                if (AllProviderInstruments)
+                {
+                    instruments = StockDictionary.Instruments.Values.Where(s => s.Provider == MainFrameViewModel.Instance.Instrument.Provider);
+                }
+                else
+                {
+                    instruments = new StockInstrument[] { MainFrameViewModel.Instance.Instrument };
+                }
+                var dataProvider = DataProviderBase.GetDataProvider(MainFrameViewModel.Instance.Instrument.Provider);
+
+                Func<StockDailyValue, bool> keepPredicate;
+                if (sender == this.trimBeforeBtn)
+                    keepPredicate = v => v.DATE >= TrimDate;
+                else
+                    keepPredicate = v => v.DATE < TrimDate;
+
+                foreach (var instrument in instruments)
+                {
+                    dataProvider.KeepOnlyBars(instrument, keepPredicate);
+                }
+
+                StockAnalyzerForm.MainFrame.ApplyTheme();
+
+                this.parentDlg.Close();
             }
-            else
+            finally
             {
-                instruments = new StockInstrument[] { MainFrameViewModel.Instance.Instrument };
+                this.Cursor = System.Windows.Input.Cursors.Arrow;
             }
-            var dataProvider = DataProviderBase.GetDataProvider(MainFrameViewModel.Instance.Instrument.Provider);
+        }
 
-
-            Func<StockDailyValue, bool> trimPredicate;
-            if (sender == this.trimBeforeBtn)
-                trimPredicate = v => v.DATE >= TrimDate;
-            else
-                trimPredicate = v => v.DATE < TrimDate;
-
-            foreach (var instrument in instruments)
+        private void ApplyCleanAbcButton_Click(object sender, RoutedEventArgs e)
+        {
+            this.Cursor = System.Windows.Input.Cursors.Wait;
+            try
             {
-                dataProvider.KeepOnlyBars(instrument, trimPredicate);
+                var dataProvider = DataProviderBase.GetDataProvider(DataProvider.ABC) as AbcDataProvider;
+
+                Func<StockDailyValue, bool> keepPredicate = v => v.DATE < TrimDate;
+
+                foreach (var instrument in StockDictionary.Instruments.Values.Where(s => s.Provider == DataProvider.ABC))
+                {
+                    dataProvider.KeepOnlyBars(instrument, keepPredicate);
+                }
+
+                dataProvider.CleanAfter(this.TrimDate);
+
+                StockAnalyzerForm.MainFrame.ApplyTheme();
+
+                this.parentDlg.Close();
             }
-
-            StockAnalyzerForm.MainFrame.ApplyTheme();
-
-            this.parentDlg.Close();
+            finally
+            {
+                this.Cursor = System.Windows.Input.Cursors.Arrow;
+            }
         }
     }
 }

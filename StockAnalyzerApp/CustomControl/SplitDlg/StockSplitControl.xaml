@@ -61,6 +61,20 @@
                     </StackPanel>
                 </Grid>
             </TabItem>
+
+            <TabItem Header="Clean ABC">
+                <Grid>
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Top" Margin="2">
+                            <Label Content="Date"></Label>
+                            <DatePicker SelectedDate="{Binding TrimDate}" VerticalContentAlignment="Bottom" HorizontalContentAlignment="Center"></DatePicker>
+                        </StackPanel>
+                    </StackPanel>
+                    <StackPanel VerticalAlignment="Top" HorizontalAlignment="Right">
+                        <Button x:Name="CleanAbcAfterBtn" Content="Clean ABC After" Click="ApplyCleanAbcButton_Click" Margin="2"></Button>
+                    </StackPanel>
+                </Grid>
+            </TabItem>
         </TabControl>
     </Grid>
 </UserControl>

@@ -544,7 +544,7 @@ namespace StockAnalyzerApp
             // 
             this.stockSplitMenuItem.Name = "stockSplitMenuItem";
             this.stockSplitMenuItem.Size = new System.Drawing.Size(240, 22);
-            this.stockSplitMenuItem.Text = "Stock Split";
+            this.stockSplitMenuItem.Text = "Data Manager";
             this.stockSplitMenuItem.Click += new System.EventHandler(this.stockSplitMenuItem_Click);
             // 
             // shareValuationMenuItem

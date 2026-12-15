@@ -275,8 +275,11 @@ namespace StockAnalyzer.StockData.DataProviders
             }
             else
             {
-                StockBar.Serialize(filePath, remainingBars);
-                history.LastDate = remainingBars.Last().DATE;
+                if (remainingBars.Length < nbBars)
+                {
+                    StockBar.Serialize(filePath, remainingBars);
+                    history.LastDate = remainingBars.Last().DATE;
+                }
             }
             history.DownloadDate = DateTime.MinValue;
 
