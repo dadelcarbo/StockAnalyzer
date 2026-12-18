@@ -38,7 +38,10 @@ namespace StockAnalyzer.StockData.DataProviders.AbcBourse
             {
                 var data = await DownloadLabelAsync(market);
                 if (string.IsNullOrEmpty(data) || data.StartsWith(" <!DOCTYPE"))
+                {
+                    StockLog.Write($"Download: Failed");
                     return;
+                }
                 File.WriteAllText(fileName, data);
                 asyncResult = true;
             }).Wait();
@@ -108,7 +111,10 @@ namespace StockAnalyzer.StockData.DataProviders.AbcBourse
             {
                 var data = await DownloadDataAsync(dateFrom, dateTo, market, useCache);
                 if (string.IsNullOrEmpty(data) || data.StartsWith(" <!DOCTYPE"))
+                {
+                    StockLog.Write($"Download: Failed");
                     return;
+                }
                 File.WriteAllText(fileName, data);
                 asyncResult = true;
             }).Wait();
@@ -202,7 +208,10 @@ namespace StockAnalyzer.StockData.DataProviders.AbcBourse
             {
                 var data = await DownloadIsinAsync(dateFrom, dateTo, isin);
                 if (string.IsNullOrEmpty(data) || data.StartsWith(" <!DOCTYPE"))
+                {
+                    StockLog.Write($"Download: Failed");
                     return;
+                }
                 File.WriteAllText(fileName, data);
                 asyncResult = true;
             }).Wait();
@@ -231,7 +240,10 @@ namespace StockAnalyzer.StockData.DataProviders.AbcBourse
                 var dateTo = new DateTime(year, 12, 31);
                 var data = await DownloadIsinAsync(dateFrom, dateTo, isin);
                 if (string.IsNullOrEmpty(data) || data.StartsWith(" <!DOCTYPE"))
+                {
+                    StockLog.Write($"Download: Failed");
                     return;
+                }
                 string cacheFileName = Path.Combine(CacheFolder, isin + "_" + year + ".csv");
                 File.WriteAllText(cacheFileName, data);
                 File.Copy(cacheFileName, fileName, true);
