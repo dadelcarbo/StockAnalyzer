@@ -117,6 +117,7 @@ namespace StockAnalyzer.StockData.DataProviders.AbcBourse
         static List<ABCGroup> abcGroupConfig = null;
         protected override void PostInitDictionary(bool download)
         {
+            download = false; // Disable download for now, will be enabled later
             if (!File.Exists(configPath))
             {
                 MessageBox.Show("The default ABC configuration file is missing in:" + Environment.NewLine + configPath, "ABC Configuration", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -129,7 +130,7 @@ namespace StockAnalyzer.StockData.DataProviders.AbcBourse
             // Intialize Groups
             foreach (var config in abcGroupConfig)
             {
-                InitAbcGroup(config, true);
+                InitAbcGroup(config, download);
             }
             #endregion
 
@@ -169,10 +170,20 @@ namespace StockAnalyzer.StockData.DataProviders.AbcBourse
                     MessageBox.Show(ex.Message, "Download error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
+
+            // Process files manually downloaded from ABC Bourse website in the Download folder. Files must be named as: CotationsYYYYMMDD.csv
+
+            // retrieve the system download folder path
+            var folder = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile) + @"\Downloads";
+            foreach(var file in Directory.EnumerateFiles(folder, "Cotations*.txt").OrderBy(f => f))
+            {
+                File.Move(file, Path.Combine(ABC_TMP_FOLDER, Path.GetFileName(file)));
+                LoadDataFromFolder(ABC_TMP_FOLDER);
+            }
         }
         private void LoadDataFromFolder(string downloadPath)
         {
-            var dataFiles = Directory.EnumerateFiles(downloadPath, "*.csv").OrderByDescending(f => File.GetCreationTime(f)).OrderBy(f => f).GroupBy(f => Path.GetFileNameWithoutExtension(f).Split('_')[0]);
+            var dataFiles = Directory.EnumerateFiles(downloadPath).OrderByDescending(f => File.GetCreationTime(f)).OrderBy(f => f).GroupBy(f => Path.GetFileNameWithoutExtension(f).Split('_')[0]);
 
             foreach (var fileGroup in dataFiles)
             {
