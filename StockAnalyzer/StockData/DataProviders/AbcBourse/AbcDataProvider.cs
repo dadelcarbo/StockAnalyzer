@@ -175,7 +175,7 @@ namespace StockAnalyzer.StockData.DataProviders.AbcBourse
 
             // retrieve the system download folder path
             var folder = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile) + @"\Downloads";
-            foreach(var file in Directory.EnumerateFiles(folder, "Cotations*.txt").OrderBy(f => f))
+            foreach (var file in Directory.EnumerateFiles(folder, "Cotations*.txt").OrderBy(f => f))
             {
                 File.Move(file, Path.Combine(ABC_TMP_FOLDER, Path.GetFileName(file)));
                 LoadDataFromFolder(ABC_TMP_FOLDER);
@@ -729,18 +729,31 @@ namespace StockAnalyzer.StockData.DataProviders.AbcBourse
 
         protected override bool UpdateIntradayDataSpecific(StockInstrument instrument)
         {
-            var dailyValue = AbcClient.DownloadDailyValue(instrument.Symbol + instrument.AbcSuffix);
-            if (dailyValue == null)
-                return false;
-
             instrument.ClearCache();
             var dataSerie = instrument.GetDefaultDataSerie();
             if (dataSerie == null)
                 return false;
 
-            if (dailyValue.DATE > dataSerie.LastValue.DATE)
+            var dailyValues = AbcClient.DownloadDailyValues(instrument.Symbol + instrument.AbcSuffix).Where(d => d.DATE > dataSerie.LastValue.DATE);
+            if (dailyValues == null || dailyValues.Count() == 0)
+                return false;
+
+            bool needPersist = false;
+            foreach (var dailyValue in dailyValues)
             {
                 dataSerie.AddBar(dailyValue);
+                if (dailyValue.IsComplete)
+                {
+                    needPersist = true;
+                }
+            }
+
+            if (needPersist)
+            {
+                StockBar.Serialize(GetInstrumentFilePath(instrument), dataSerie.Values);
+                var history = GetDownloadHistory(instrument);
+                history.LastDate = dataSerie.LastCompleteValue.DATE;
+                history.DownloadDate = DateTime.Now;
             }
             return true;
         }

@@ -113,7 +113,7 @@ namespace StockAnalyzerApp.CustomControl.InstrumentDlgs
 
                     var dataProvider = DataProviderBase.GetDataProvider(instrument.Provider);
 
-                    dataProvider.ForceDownloadData(instrument);
+                    dataProvider.UpdateIntradayData(instrument);
                 }
                 catch { }
             }
