@@ -32,6 +32,7 @@ namespace StockAnalyzer.StockData.DataProviders.AbcBourse
         string ABC_TMP_FOLDER;
         string ABC_DAILY_CFG_GROUP_FOLDER;
         string ABC_DAILY_CFG_FOLDER;
+        string ABC_WEB_PROCESSED_FOLDER;
         string configPath;
 
         protected override void PreInitDictionary(bool download)
@@ -42,6 +43,13 @@ namespace StockAnalyzer.StockData.DataProviders.AbcBourse
                 Directory.CreateDirectory(ABC_WEB_CACHE_FOLDER);
             }
             AbcClient.CacheFolder = ABC_WEB_CACHE_FOLDER;
+
+            ABC_WEB_PROCESSED_FOLDER = Path.Combine(DataRootFolder, "Processed");
+            if (!Directory.Exists(ABC_WEB_PROCESSED_FOLDER))
+            {
+                Directory.CreateDirectory(ABC_WEB_PROCESSED_FOLDER);
+            }
+            AbcClient.CacheFolder = ABC_WEB_PROCESSED_FOLDER;
 
             ABC_TMP_FOLDER = Path.Combine(DataRootFolder, "Tmp");
             if (!Directory.Exists(ABC_TMP_FOLDER))
@@ -171,16 +179,31 @@ namespace StockAnalyzer.StockData.DataProviders.AbcBourse
                 }
             }
 
-            // Process files manually downloaded from ABC Bourse website in the Download folder. Files must be named as: CotationsYYYYMMDD.csv
+            LoadDataFromManualDownloadFolder();
+        }
 
-            // retrieve the system download folder path
+        /// <summary>
+        /// Process files manually downloaded from ABC Bourse website in the Download folder. Files must be named as: CotationsYYYYMMDD.csv
+        /// </summary>
+        private void LoadDataFromManualDownloadFolder()
+        {
             var folder = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile) + @"\Downloads";
-            foreach(var file in Directory.EnumerateFiles(folder, "Cotations*.txt").OrderBy(f => f))
+            var dataFiles = Directory.EnumerateFiles(folder, "Cotations*.txt").OrderBy(f => Path.GetFileNameWithoutExtension(f));
+
+            foreach (var file in dataFiles)
             {
-                File.Move(file, Path.Combine(ABC_TMP_FOLDER, Path.GetFileName(file)));
-                LoadDataFromFolder(ABC_TMP_FOLDER);
+                var lines = File.ReadAllLines(file);
+                LoadDataFromAbcLines(lines);
+
+                var destFile = Path.Combine(ABC_WEB_PROCESSED_FOLDER, Path.GetFileName(file));
+                if (File.Exists(destFile))
+                {
+                    File.Delete(destFile);
+                }
+                File.Move(file, destFile);
             }
         }
+
         private void LoadDataFromFolder(string downloadPath)
         {
             var dataFiles = Directory.EnumerateFiles(downloadPath).OrderByDescending(f => File.GetCreationTime(f)).OrderBy(f => f).GroupBy(f => Path.GetFileNameWithoutExtension(f).Split('_')[0]);
@@ -189,6 +212,8 @@ namespace StockAnalyzer.StockData.DataProviders.AbcBourse
             {
                 var lines = fileGroup.SelectMany(f => File.ReadAllLines(f));
                 LoadDataFromAbcLines(lines);
+
+
             }
         }
 
