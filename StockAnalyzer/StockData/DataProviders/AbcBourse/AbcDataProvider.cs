@@ -774,5 +774,36 @@ namespace StockAnalyzer.StockData.DataProviders.AbcBourse
 
             AbcGroupDownloadHistory.Save(groupHistoryFileName, groupDownloadHistory);
         }
+
+        public void RemoveDuplicateBars(StockInstrument instrument)
+        {
+            instrument.ClearCache();
+            var dataSerie = instrument.GetDefaultDataSerie();
+            if (dataSerie == null || dataSerie.Count <= 1)
+                return;
+
+            var previousBar = dataSerie.Values.First();
+            var bars = new List<StockDailyValue>() { previousBar };
+            foreach (var bar in dataSerie.Values.Skip(1))
+            {
+                if (previousBar.DATE < bar.DATE)
+                {
+                    bars.Add(bar);
+                    previousBar = bar;
+                }
+                else
+                {
+                    StockLog.Write($"Skipping bar: {instrument.DisplayName} {bar.DATE.ToShortDateString()}");
+                }
+            }
+
+            if (bars.Count == dataSerie.Values.Length)
+                return;
+
+            // Persist the cleaned bars
+            StockBar.Serialize(GetInstrumentFilePath(instrument), bars.ToArray());
+
+            instrument.ClearCache();
+        }
     }
 }
