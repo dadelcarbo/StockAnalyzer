@@ -754,18 +754,31 @@ namespace StockAnalyzer.StockData.DataProviders.AbcBourse
 
         protected override bool UpdateIntradayDataSpecific(StockInstrument instrument)
         {
-            var dailyValue = AbcClient.DownloadDailyValue(instrument.Symbol + instrument.AbcSuffix);
-            if (dailyValue == null)
-                return false;
-
             instrument.ClearCache();
             var dataSerie = instrument.GetDefaultDataSerie();
             if (dataSerie == null)
                 return false;
 
-            if (dailyValue.DATE > dataSerie.LastValue.DATE)
+            var dailyValues = AbcClient.DownloadDailyValues(instrument.Symbol + instrument.AbcSuffix).Where(d => d.DATE > dataSerie.LastValue.DATE);
+            if (dailyValues == null || dailyValues.Count() == 0)
+                return false;
+
+            bool needPersist = false;
+            foreach (var dailyValue in dailyValues)
             {
                 dataSerie.AddBar(dailyValue);
+                if (dailyValue.IsComplete)
+                {
+                    needPersist = true;
+                }
+            }
+
+            if (needPersist)
+            {
+                StockBar.Serialize(GetInstrumentFilePath(instrument), dataSerie.Values);
+                var history = GetDownloadHistory(instrument);
+                history.LastDate = dataSerie.LastCompleteValue.DATE;
+                history.DownloadDate = DateTime.Now;
             }
             return true;
         }
@@ -785,6 +798,37 @@ namespace StockAnalyzer.StockData.DataProviders.AbcBourse
             }
 
             AbcGroupDownloadHistory.Save(groupHistoryFileName, groupDownloadHistory);
+        }
+
+        public void RemoveDuplicateBars(StockInstrument instrument)
+        {
+            instrument.ClearCache();
+            var dataSerie = instrument.GetDefaultDataSerie();
+            if (dataSerie == null || dataSerie.Count <= 1)
+                return;
+
+            var previousBar = dataSerie.Values.First();
+            var bars = new List<StockDailyValue>() { previousBar };
+            foreach (var bar in dataSerie.Values.Skip(1))
+            {
+                if (previousBar.DATE < bar.DATE)
+                {
+                    bars.Add(bar);
+                    previousBar = bar;
+                }
+                else
+                {
+                    StockLog.Write($"Skipping bar: {instrument.DisplayName} {bar.DATE.ToShortDateString()}");
+                }
+            }
+
+            if (bars.Count == dataSerie.Values.Length)
+                return;
+
+            // Persist the cleaned bars
+            StockBar.Serialize(GetInstrumentFilePath(instrument), bars.ToArray());
+
+            instrument.ClearCache();
         }
     }
 }

@@ -1,4 +1,5 @@
 ﻿using StockAnalyzer.StockClasses;
+using StockAnalyzer.StockDrawing;
 using StockAnalyzer.StockLogging;
 using System;
 using System.Collections.Generic;
@@ -420,14 +421,22 @@ namespace StockAnalyzer.StockData.DataProviders.AbcBourse
             var dailyValue = null as StockDailyValue;
             Task.Run(async () =>
             {
-                var data = await GetStockDailyValueAsync(abcId);
-                if (data == null)
-                    return;
-
-                dailyValue = data;
+                dailyValue = await GetStockDailyValueAsync(abcId);
             }).Wait();
 
             return dailyValue;
+        }
+
+        public static List<StockDailyValue> DownloadDailyValues(string abcId)
+        {
+            StockLog.Write($"Isin: {abcId}");
+            var dailyValues = new List<StockDailyValue>();
+            Task.Run(async () =>
+            {
+                dailyValues = await GetStockDailyValuesAsync(abcId);
+            }).Wait();
+
+            return dailyValues;
         }
 
         private static async Task<StockDailyValue> GetStockDailyValueAsync(string abcId)
@@ -487,6 +496,120 @@ namespace StockAnalyzer.StockData.DataProviders.AbcBourse
                 return null;
             }
         }
+
+        private static async Task<List<StockDailyValue>> GetStockDailyValuesAsync(string abcId)
+        {
+            if (!await InitClientAsync())
+                return null;
+
+            try
+            {
+                #region GET history web page
+                string url = $"https://www.abcbourse.com/cotation/{abcId}#historiques";
+
+                using var request = new HttpRequestMessage(new HttpMethod("GET"), url);
+                request.Headers.TryAddWithoutValidation("accept", "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7");
+                request.Headers.TryAddWithoutValidation("accept-language", "en-GB,en;q=0.9,fr-FR;q=0.8,fr;q=0.7");
+                request.Headers.TryAddWithoutValidation("cache-control", "max-age=0");
+                request.Headers.TryAddWithoutValidation("origin", "https://www.abcbourse.com");
+                request.Headers.TryAddWithoutValidation("priority", "u=0, i");
+                request.Headers.TryAddWithoutValidation("referer", "https://www.abcbourse.com");
+                request.Headers.TryAddWithoutValidation("sec-ch-ua", "\"Chromium\";v=\"142\", \"Microsoft Edge\";v=\"142\", \"Not_A Brand\";v=\"99\"");
+                request.Headers.TryAddWithoutValidation("sec-ch-ua-mobile", "?0");
+                request.Headers.TryAddWithoutValidation("sec-ch-ua-platform", "\"Windows\"");
+                request.Headers.TryAddWithoutValidation("sec-fetch-dest", "document");
+                request.Headers.TryAddWithoutValidation("sec-fetch-mode", "navigate");
+                request.Headers.TryAddWithoutValidation("sec-fetch-site", "same-origin");
+                request.Headers.TryAddWithoutValidation("sec-fetch-user", "?1");
+                request.Headers.TryAddWithoutValidation("upgrade-insecure-requests", "1");
+                request.Headers.TryAddWithoutValidation("user-agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36 Edg/142.0.0.0");
+
+                var cookieString = cookies.Select(c => $"{c.Key}={c.Value}").Aggregate((i, j) => $"{i};{j}");
+                request.Headers.TryAddWithoutValidation("Cookie", cookieString);
+
+                var response = await httpClient.SendAsync(request);
+
+                response.EnsureSuccessStatusCode();
+                string htmlContent = await response.Content.ReadAsStringAsync();
+                #endregion
+
+                #region Decode history table
+                // Load the HTML into HtmlAgilityPack
+                var doc = new HtmlAgilityPack.HtmlDocument();
+                doc.LoadHtml(htmlContent);
+
+                var culture = CultureInfo.GetCultureInfo("fr-FR");
+                var tables = doc.DocumentNode.SelectNodes("//table");
+
+                if (tables == null)
+                    return null;
+
+                foreach (var table in tables)
+                {
+                    string text = WebUtility.HtmlDecode(table.InnerText);
+
+                    if (!text.Contains("Ouverture") ||
+                        !text.Contains("Plus Haut") ||
+                        !text.Contains("Plus Bas") ||
+                        !text.Contains("Volume"))
+                        continue;
+
+                    var bars = new List<StockDailyValue>();
+
+                    var rows = table.SelectNodes(".//tr");
+
+                    if (rows == null)
+                        continue;
+
+                    foreach (var row in rows)
+                    {
+                        var cells = row.SelectNodes("./td");
+
+                        if (cells == null || cells.Count < 6)
+                            continue;
+
+                        try
+                        {
+                            string Clean(int index) => WebUtility.HtmlDecode(cells[index].InnerText)
+                                .Replace('\u00A0', ' ')
+                                .Replace('\u202F', ' ')
+                                .Trim();
+                            float ParseFloat(int index) => float.Parse(Clean(index), culture);
+
+                            var date = DateTime.ParseExact(Clean(0), "dd/MM/yyyy", culture);
+                            long volume = long.Parse(Clean(4).Replace(" ", "").Replace("-", "0"), CultureInfo.InvariantCulture);
+
+                            var bar = new StockDailyValue(
+                                ParseFloat(1),
+                                ParseFloat(2),
+                                ParseFloat(3),
+                                ParseFloat(5),
+                                volume,
+                                date
+                            );
+                            bars.Add(bar);
+
+                            bar.IsComplete = bar.DATE < DateTime.Today;
+                        }
+                        catch (Exception ex)
+                        {
+                            StockLog.Write(ex.Message);
+                        }
+                    }
+
+                    if (bars.Count > 0)
+                        return bars.OrderBy(b => b.DATE).ToList();
+                }
+
+                #endregion
+            }
+            catch (Exception ex)
+            {
+                StockLog.Write(ex.Message);
+            }
+            return null;
+        }
+
 
         static public CultureInfo FrenchCulture = CultureInfo.GetCultureInfo("fr-FR");
         static float ParseHtmlElementAsFloat(string htmlValue)

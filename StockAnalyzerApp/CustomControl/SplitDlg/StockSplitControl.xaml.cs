@@ -111,5 +111,29 @@ namespace StockAnalyzerApp.CustomControl.SplitDlg
                 this.Cursor = System.Windows.Input.Cursors.Arrow;
             }
         }
+
+        private void ApplyRemoveAbcDuplicatesButton_Click(object sender, RoutedEventArgs e)
+        {
+            this.Cursor = System.Windows.Input.Cursors.Wait;
+            try
+            {
+                var dataProvider = DataProviderBase.GetDataProvider(DataProvider.ABC) as AbcDataProvider;
+
+                Func<StockDailyValue, bool> keepPredicate = v => v.DATE < TrimDate;
+
+                foreach (var instrument in StockDictionary.Instruments.Values.Where(s => s.Provider == DataProvider.ABC))
+                {
+                    dataProvider.RemoveDuplicateBars(instrument);
+                }
+
+                StockAnalyzerForm.MainFrame.ApplyTheme();
+
+                this.parentDlg.Close();
+            }
+            finally
+            {
+                this.Cursor = System.Windows.Input.Cursors.Arrow;
+            }
+        }
     }
 }

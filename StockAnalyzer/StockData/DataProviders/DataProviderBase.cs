@@ -427,7 +427,7 @@ namespace StockAnalyzer.StockData.DataProviders
 
         public bool UpdateIntradayData(StockInstrument instrument)
         {
-            StockLog.Write($"UpdateIntradayData: {instrument.DisplayName}");
+            StockLog.Write($"{instrument.DisplayName}");
             if (!IsMarketOpened(instrument))
                 return false;
 
